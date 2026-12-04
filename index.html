@@ -1,0 +1,199 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Third Axis</title>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh;
+    background: radial-gradient(900px 600px at 70% 15%, #2b1650 0%, #150a2e 50%, #0a0618 100%);
+    color: #f3eefc;
+    font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex; flex-direction: column; align-items: center;
+    padding: 36px 16px 48px;
+  }
+  h1 { font-size: 28px; font-weight: 600; margin: 0 0 6px; letter-spacing: 0.5px; }
+  .tagline { color: #c9b8ec; font-size: 16px; margin: 0 0 28px; text-align: center; max-width: 420px; line-height: 1.5; }
+  .door-scene { perspective: 1000px; margin-bottom: 28px; cursor: pointer; }
+  .door-frame {
+    width: 220px; height: 330px; position: relative;
+    border: 5px solid #7a5cc0; border-radius: 110px 110px 4px 4px;
+    background: radial-gradient(circle at 50% 65%, #ffe9a8 0%, #f7c948 35%, #3a1d6e 75%);
+    overflow: hidden;
+  }
+  .door {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #5b3a9e 0%, #3d2270 60%, #2c1852 100%);
+    border-radius: 105px 105px 0 0;
+    transform-origin: left center;
+    transition: transform 1.1s ease;
+    display: flex; align-items: center; justify-content: flex-end;
+  }
+  .door.open { transform: rotateY(-104deg); }
+  .knob {
+    width: 18px; height: 18px; border-radius: 50%;
+    background: radial-gradient(circle at 35% 35%, #ffe9a8, #d4a017);
+    margin-right: 22px; box-shadow: 0 0 10px rgba(255, 233, 168, 0.7);
+  }
+  .door-hint { text-align: center; color: #c9b8ec; font-size: 14px; margin-top: 12px; }
+  .panel { width: 100%; max-width: 560px; display: none; }
+  .panel.show { display: block; }
+  label { display: block; font-size: 15px; color: #d9cdf2; margin: 0 0 6px; }
+  textarea {
+    width: 100%; min-height: 64px; resize: vertical;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid #6d4bb3; border-radius: 10px;
+    color: #f3eefc; font-size: 16px; font-family: inherit; padding: 12px; margin-bottom: 16px;
+  }
+  textarea:focus { outline: none; border-color: #b79aff; }
+  button {
+    font-size: 17px; font-family: inherit; font-weight: 600;
+    background: linear-gradient(135deg, #7a5cc0, #4c2a86); color: #fff;
+    border: none; border-radius: 999px; padding: 13px 30px; cursor: pointer;
+  }
+  button:disabled { opacity: 0.55; cursor: default; }
+  .center { text-align: center; }
+  .result {
+    width: 100%; max-width: 560px; margin-top: 24px; display: none;
+    background: rgba(255, 255, 255, 0.06); border: 1px solid #6d4bb3; border-radius: 12px;
+    padding: 20px; white-space: pre-wrap; line-height: 1.6; font-size: 16px;
+  }
+  .result.show { display: block; }
+  .status { color: #c9b8ec; font-size: 14px; margin-top: 14px; min-height: 20px; }
+  .key-row { margin-top: 26px; font-size: 14px; color: #c9b8ec; text-align: center; }
+  .key-row a { color: #b79aff; }
+  .key-box { display: none; margin-top: 10px; }
+  .key-box.show { display: block; }
+  .key-box input {
+    width: 100%; max-width: 420px; padding: 10px 12px; font-size: 15px;
+    background: rgba(255, 255, 255, 0.07); border: 1px solid #6d4bb3; border-radius: 8px; color: #f3eefc;
+  }
+  .foot { margin-top: 36px; font-size: 13px; color: #9d8cc4; text-align: center; max-width: 420px; line-height: 1.5; }
+  .ghost { background: transparent; border: 1px solid #6d4bb3; color: #d9cdf2; font-size: 15px; padding: 10px 22px; margin-top: 18px; }
+</style>
+</head>
+<body>
+  <h1>Third Axis</h1>
+  <p class="tagline">Open the door. Give it two sides that won't give up. It finds the way out sideways.</p>
+
+  <div class="door-scene" id="doorScene" title="Open the door">
+    <div class="door-frame">
+      <div class="door" id="door"><div class="knob"></div></div>
+    </div>
+    <div class="door-hint" id="doorHint">Tap the door to open it</div>
+  </div>
+
+  <div class="panel" id="panel">
+    <label for="sideA">One side says</label>
+    <textarea id="sideA" placeholder="The first side, in plain words"></textarea>
+    <label for="sideB">The other side says</label>
+    <textarea id="sideB" placeholder="The other side, in plain words"></textarea>
+    <div class="center">
+      <button id="bustBtn">Bust it</button>
+      <div class="status" id="status"></div>
+    </div>
+  </div>
+
+  <div class="result" id="result"></div>
+  <div class="center"><button class="ghost" id="againBtn" style="display:none">Try another binary</button></div>
+
+  <div class="key-row">
+    <a href="#" id="keyToggle">Gemini API key</a>
+    <div class="key-box" id="keyBox">
+      <input type="password" id="keyInput" placeholder="Paste your Gemini API key" autocomplete="off">
+      <p style="margin:8px 0 0">Stays on your device. Only used when you press Bust it.<br>Get one free at <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">AI Studio</a>.</p>
+    </div>
+  </div>
+
+  <p class="foot">Your key and your words stay on your device. The binary goes to the AI only when you press Bust it.</p>
+
+<script>
+  var MODEL = "gemini-2.0-flash";
+  var ENGINE_PROMPT = "You take two opposing positions and find the way out sideways. Work in plain everyday English. No em-dashes. Do not use the word framework.\n\nSteps:\n1. State the two sides in one line each.\n2. Find what both sides silently agree not to question. The load-bearing assumption they share. Say it plainly.\n3. Find the way out sideways. Not a midpoint. Not a compromise. A direction neither side is looking. Say what to look for.\n4. Label what is established fact, what is your reading, and what is a direction to look, not a claim.\n\nIf the two sides are not a real binary, if one side is simply wrong, or the fight is manufactured, say so plainly instead of inventing a way out.\n\nKeep the whole answer short. Use these headings: The two sides. What both sides agree not to question. The way out sideways. What to look for.";
+
+  var door = document.getElementById("door");
+  var doorScene = document.getElementById("doorScene");
+  var doorHint = document.getElementById("doorHint");
+  var panel = document.getElementById("panel");
+  var bustBtn = document.getElementById("bustBtn");
+  var statusEl = document.getElementById("status");
+  var resultEl = document.getElementById("result");
+  var againBtn = document.getElementById("againBtn");
+  var keyToggle = document.getElementById("keyToggle");
+  var keyBox = document.getElementById("keyBox");
+  var keyInput = document.getElementById("keyInput");
+
+  keyInput.value = localStorage.getItem("thirdaxis_key") || "";
+  keyInput.addEventListener("input", function () {
+    localStorage.setItem("thirdaxis_key", keyInput.value.trim());
+  });
+  keyToggle.addEventListener("click", function (e) {
+    e.preventDefault();
+    keyBox.classList.toggle("show");
+    if (keyBox.classList.contains("show")) keyInput.focus();
+  });
+
+  doorScene.addEventListener("click", function () {
+    door.classList.add("open");
+    doorHint.textContent = "The door is open";
+    panel.classList.add("show");
+    document.getElementById("sideA").focus();
+  });
+
+  againBtn.addEventListener("click", function () {
+    resultEl.classList.remove("show");
+    resultEl.textContent = "";
+    againBtn.style.display = "none";
+    document.getElementById("sideA").value = "";
+    document.getElementById("sideB").value = "";
+    panel.classList.add("show");
+    document.getElementById("sideA").focus();
+  });
+
+  bustBtn.addEventListener("click", async function () {
+    var sideA = document.getElementById("sideA").value.trim();
+    var sideB = document.getElementById("sideB").value.trim();
+    var key = (localStorage.getItem("thirdaxis_key") || "").trim();
+    if (!sideA || !sideB) {
+      statusEl.textContent = "Give it both sides first.";
+      return;
+    }
+    if (!key) {
+      statusEl.textContent = "Add your Gemini API key first, under Gemini API key below.";
+      keyBox.classList.add("show");
+      keyInput.focus();
+      return;
+    }
+    bustBtn.disabled = true;
+    statusEl.textContent = "Busting it...";
+    resultEl.classList.remove("show");
+    try {
+      var res = await fetch(
+        "https://generativelanguage.googleapis.com/v1beta/models/" + MODEL + ":generateContent?key=" + encodeURIComponent(key),
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: ENGINE_PROMPT + "\n\nOne side says: " + sideA + "\nThe other side says: " + sideB }] }]
+          })
+        }
+      );
+      if (!res.ok) throw new Error("request failed: " + res.status);
+      var data = await res.json();
+      var text = data && data.candidates && data.candidates[0] && data.candidates[0].content && data.candidates[0].content.parts && data.candidates[0].content.parts[0] && data.candidates[0].content.parts[0].text;
+      if (!text) throw new Error("empty reply");
+      resultEl.textContent = text;
+      resultEl.classList.add("show");
+      againBtn.style.display = "inline-block";
+      panel.classList.remove("show");
+      statusEl.textContent = "";
+    } catch (err) {
+      statusEl.textContent = "That did not come back. Check your key and try again.";
+    } finally {
+      bustBtn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
